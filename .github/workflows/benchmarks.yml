@@ -89,6 +89,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      # Marks the commit that carries the results, see the Release results status in create-release.yml.
+      statuses: write
     steps:
       # Keeps its credentials: the job pushes the results to the benchmarked branch.
       - name: Check out
@@ -130,3 +132,10 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'docs: update the benchmark results'
           git push
+
+      - name: Mark the results as fresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
+            -f state=success -f context='Release results' -f description='results.json comes from this commit'

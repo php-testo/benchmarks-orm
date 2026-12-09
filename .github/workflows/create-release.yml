@@ -33,8 +33,27 @@ jobs:
           manifest-file: .github/version.json
           target-branch: main
 
-  # release-please rebuilds its branch on every push to main, dropping earlier results: benchmark it again and commit
-  # the results into the release PR, so the release ships with the numbers of the versions it bumps.
+  # release-please rebuilds its branch on every push to main, dropping earlier results: until the benchmarks commit new
+  # ones, the release PR carries the results of the previous release. Its head gets a pending Release results status,
+  # which the Report job of the benchmarks turns green on the commit with the results: merge the release PR only then.
+  results-pending:
+    needs: release
+    if: needs.release.outputs.prs_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Mark the release PR as waiting for results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ fromJSON(needs.release.outputs.pr).headBranchName }}
+        run: |
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha)
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+            -f state=pending -f context='Release results' -f description='Benchmarks are running on this release PR'
+
+  # Benchmark the rebuilt branch and commit the results into the release PR, so the release ships with the numbers of
+  # the versions it bumps.
   benchmarks:
     needs: release
     if: needs.release.outputs.prs_created == 'true'
@@ -44,6 +63,7 @@ jobs:
       cancel-in-progress: true
     permissions:
       contents: write
+      statuses: write
     uses: ./.github/workflows/benchmarks.yml
     with:
       ref: ${{ fromJSON(needs.release.outputs.pr).headBranchName }}
