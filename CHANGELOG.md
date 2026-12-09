@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.1.0](https://github.com/php-testo/benchmarks-orm/compare/1.0.0...1.1.0) (2026-12-09)
+
+
+### Features
+
+* benchmark CakePHP ORM ([#16](https://github.com/php-testo/benchmarks-orm/issues/16)) ([1a37e2c](https://github.com/php-testo/benchmarks-orm/commit/1a37e2cd00f588e723482bc052fb52e68620b01b))
+* benchmark Yii 2 ActiveRecord ([#15](https://github.com/php-testo/benchmarks-orm/issues/15)) ([ff61002](https://github.com/php-testo/benchmarks-orm/commit/ff610029ed9f953a81a5f27e93f3268ae42cbb47))
+* give the contenders short names for the tables ([#13](https://github.com/php-testo/benchmarks-orm/issues/13)) ([93e9e32](https://github.com/php-testo/benchmarks-orm/commit/93e9e322017624095e2a98caabd1ea64a9c06b6e))
+* publish the results to the Testo site ([#12](https://github.com/php-testo/benchmarks-orm/issues/12)) ([88d5a02](https://github.com/php-testo/benchmarks-orm/commit/88d5a022e209c243203713a8a17dd98eb07259f5))
+
+
+### Documentation
+
+* add AGENTS.md with the context for agents ([d2ce552](https://github.com/php-testo/benchmarks-orm/commit/d2ce552537ee27a02a443fef28e9d260b140fdd0))
+* add the Renovate step to adding a contender ([ff61002](https://github.com/php-testo/benchmarks-orm/commit/ff610029ed9f953a81a5f27e93f3268ae42cbb47))
+* give the README the look of the Testo repositories ([#10](https://github.com/php-testo/benchmarks-orm/issues/10)) ([656936f](https://github.com/php-testo/benchmarks-orm/commit/656936fe768dd649cdb3c65021220f90ab10f0f2))
+
+
+### Dependencies
+
+* pin the versions of the libraries under test ([#11](https://github.com/php-testo/benchmarks-orm/issues/11)) ([34c153f](https://github.com/php-testo/benchmarks-orm/commit/34c153ff3cb61efa25e6fe1d7c47ea0c9a22111d))
+
 ## 1.0.0 (2026-12-01)
 
 
