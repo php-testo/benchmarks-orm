@@ -24,7 +24,8 @@ final class Contenders
         ],
         'doctrine' => ['label' => 'Doctrine ORM', 'short' => 'Doctrine', 'package' => 'doctrine/orm', 'class' => Doctrine\DoctrineBench::class],
         'eloquent' => ['label' => 'Eloquent', 'short' => 'Eloquent', 'package' => 'illuminate/database', 'class' => Eloquent\EloquentBench::class],
-        'yii' => ['label' => 'Yii ActiveRecord', 'short' => 'Yii AR', 'package' => 'yiisoft/active-record', 'class' => Yii\YiiBench::class],
+        'yii' => ['label' => 'Yii3 ActiveRecord', 'short' => 'Yii3 AR', 'package' => 'yiisoft/active-record', 'class' => Yii\YiiBench::class],
+        'yii2' => ['label' => 'Yii2 ActiveRecord', 'short' => 'Yii2 AR', 'package' => 'yiisoft/yii2', 'class' => Yii2\Yii2Bench::class],
     ];
     public const BASELINE = Pdo\PdoBench::class;
 

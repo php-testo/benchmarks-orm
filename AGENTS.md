@@ -14,7 +14,6 @@ Every number is a ratio to the PDO baseline, so a change is only valid when the 
 
 - Each `contenders/<name>` is a separate composer project with its own `vendor/`. ORM packages go into its `composer.json`, never into the root one.
 - Contenders pin exact versions (`"2.19.1"`, no ranges): Renovate bumps them as `deps:` PRs, and the report names the version it measured. `composer.lock` is ignored everywhere.
-- A new contender also needs its packages in the `matchPackageNames` list of `.github/renovate.json`, or Renovate never bumps it. The README steps omit this.
 - The namespace is `DbInterop\Benchmarks\…` for historical reasons; keep it.
 
 ## Generated files
