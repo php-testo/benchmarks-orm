@@ -13,5 +13,4 @@ class Post extends ActiveRecord
     public User $author;
     public string $title;
     public string $body;
-    public \DateTimeImmutable $createdAt;
 }

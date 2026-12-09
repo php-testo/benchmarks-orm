@@ -11,7 +11,6 @@ final class Post
     public ?User $author = null;
     public string $title;
     public string $body;
-    public \DateTimeImmutable $createdAt;
 
     /**
      * @param array<string, mixed> $row
@@ -23,7 +22,6 @@ final class Post
         $post->userId = (int) $row['user_id'];
         $post->title = $row['title'];
         $post->body = $row['body'];
-        $post->createdAt = new \DateTimeImmutable($row['created_at']);
 
         return $post;
     }

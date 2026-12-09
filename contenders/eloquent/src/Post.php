@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $user_id
  * @property string $title
  * @property string $body
- * @property \DateTimeImmutable $created_at
  * @property User $author
  */
 class Post extends Model
@@ -20,7 +19,7 @@ class Post extends Model
     public $timestamps = false;
     protected $table = 'posts';
     protected $guarded = [];
-    protected $casts = ['id' => 'int', 'user_id' => 'int', 'created_at' => 'immutable_datetime'];
+    protected $casts = ['id' => 'int', 'user_id' => 'int'];
 
     public function author(): BelongsTo
     {

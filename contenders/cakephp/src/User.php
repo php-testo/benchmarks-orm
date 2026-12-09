@@ -11,7 +11,6 @@ use Cake\ORM\Entity;
  * @property string $name
  * @property string $email
  * @property int $age
- * @property \DateTimeImmutable $created_at
  * @property list<Post> $posts
  */
 final class User extends Entity {}

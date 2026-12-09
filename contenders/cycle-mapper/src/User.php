@@ -12,7 +12,6 @@ final class User
     public string $name;
     public string $email;
     public int $age;
-    public \DateTimeImmutable $createdAt;
 
     /** @var ReferenceInterface|list<Post> A promise until loaded. */
     public ReferenceInterface|array $posts = [];

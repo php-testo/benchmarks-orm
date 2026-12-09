@@ -12,14 +12,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property string $email
  * @property int $age
- * @property \DateTimeImmutable $created_at
  */
 class User extends Model
 {
     public $timestamps = false;
     protected $table = 'users';
     protected $guarded = [];
-    protected $casts = ['id' => 'int', 'age' => 'int', 'created_at' => 'immutable_datetime'];
+    protected $casts = ['id' => 'int', 'age' => 'int'];
 
     public function posts(): HasMany
     {

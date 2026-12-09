@@ -16,5 +16,4 @@ final class Post
 
     public string $title;
     public string $body;
-    public \DateTimeImmutable $createdAt;
 }

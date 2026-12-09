@@ -104,7 +104,7 @@ final class EloquentBench extends OrmBench
             $user->save();
             $posts = [];
             for ($j = 0; $j < $postsEach; ++$j) {
-                $posts[] = new Post(Dataset::newPost($j) + ['created_at' => new \DateTimeImmutable(Dataset::DATE)]);
+                $posts[] = new Post(Dataset::newPost($j));
             }
             $user->posts()->saveMany($posts);
         }
@@ -127,7 +127,7 @@ final class EloquentBench extends OrmBench
 
     private static function newUser(int $i): User
     {
-        return new User(Dataset::newUser($i) + ['created_at' => new \DateTimeImmutable(Dataset::DATE)]);
+        return new User(Dataset::newUser($i));
     }
 
     /**
