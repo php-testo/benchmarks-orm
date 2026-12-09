@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/php-testo/benchmarks-orm/compare/1.1.1...1.2.0) (2026-12-09)
+
+
+### Features
+
+* benchmark eager many-to-many loading with shared tags ([#19](https://github.com/php-testo/benchmarks-orm/issues/19)) ([a2bb71f](https://github.com/php-testo/benchmarks-orm/commit/a2bb71f96be89b0fe68a0b22f825f75d34904e64))
+
 ## [1.1.1](https://github.com/php-testo/benchmarks-orm/compare/1.1.0...1.1.1) (2026-12-09)
 
 
