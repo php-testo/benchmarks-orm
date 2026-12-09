@@ -17,6 +17,7 @@
                 "cycle/orm",
                 "cycle/orm-promise-mapper",
                 "cycle/active-record",
+                "cakephp/orm",
                 "doctrine/orm",
                 "symfony/cache",
                 "illuminate/database",

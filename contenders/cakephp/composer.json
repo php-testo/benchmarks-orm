@@ -1,0 +1,20 @@
+{
+    "name": "php-testo/benchmarks-orm-cakephp",
+    "type": "project",
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": ">=8.5",
+        "cakephp/orm": "5.4.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "DbInterop\\Benchmarks\\CakePhp\\": "src/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    }
+}
