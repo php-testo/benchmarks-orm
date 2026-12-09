@@ -21,6 +21,7 @@
                 "symfony/cache",
                 "illuminate/database",
                 "yiisoft/active-record",
+                "yiisoft/yii2",
                 "yiisoft/db-sqlite",
                 "yiisoft/db-pgsql",
                 "yiisoft/db-mysql"

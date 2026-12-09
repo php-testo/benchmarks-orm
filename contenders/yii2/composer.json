@@ -1,0 +1,32 @@
+{
+    "name": "php-testo/benchmarks-orm-yii2",
+    "type": "project",
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": ">=8.5",
+        "yiisoft/yii2": "2.0.55"
+    },
+    "replace": {
+        "bower-asset/inputmask": "*",
+        "bower-asset/jquery": "*",
+        "bower-asset/punycode": "*",
+        "bower-asset/yii2-pjax": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "DbInterop\\Benchmarks\\Yii2\\": "src/"
+        },
+        "files": [
+            "vendor/yiisoft/yii2/Yii.php"
+        ]
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "yiisoft/yii2-composer": false
+        }
+    }
+}
