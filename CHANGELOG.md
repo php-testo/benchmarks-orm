@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/php-testo/benchmarks-orm/compare/1.1.0...1.1.1) (2026-12-09)
+
+
+### Continuous Integration
+
+* hold the release PR until its benchmark results are committed ([#17](https://github.com/php-testo/benchmarks-orm/issues/17)) ([cc16929](https://github.com/php-testo/benchmarks-orm/commit/cc16929708f13c6c1e06ba93d59a2b6272b17be0))
+
 ## [1.1.0](https://github.com/php-testo/benchmarks-orm/compare/1.0.0...1.1.0) (2026-12-09)
 
 
