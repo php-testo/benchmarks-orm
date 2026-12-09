@@ -22,7 +22,4 @@ class Post
 
     #[ORM\Column(type: 'text')]
     public string $body;
-
-    #[ORM\Column(name: 'created_at')]
-    public \DateTimeImmutable $createdAt;
 }

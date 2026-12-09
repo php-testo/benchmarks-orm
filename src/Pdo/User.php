@@ -10,7 +10,6 @@ final class User
     public string $name;
     public string $email;
     public int $age;
-    public \DateTimeImmutable $createdAt;
 
     /** @var list<Post> */
     public array $posts = [];
@@ -25,7 +24,6 @@ final class User
         $user->name = $row['name'];
         $user->email = $row['email'];
         $user->age = (int) $row['age'];
-        $user->createdAt = new \DateTimeImmutable($row['created_at']);
 
         return $user;
     }

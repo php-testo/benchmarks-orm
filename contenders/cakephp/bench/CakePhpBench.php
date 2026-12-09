@@ -122,7 +122,6 @@ final class CakePhpBench extends OrmBench
             for ($j = 0; $j < $postsEach; ++$j) {
                 $post = $this->posts->newEmptyEntity();
                 ['title' => $post->title, 'body' => $post->body] = Dataset::newPost($j);
-                $post->created_at = new \DateTimeImmutable(Dataset::DATE);
                 $posts[] = $post;
             }
             $user->posts = $posts;
@@ -163,7 +162,6 @@ final class CakePhpBench extends OrmBench
     {
         $user = $this->users->newEmptyEntity();
         ['name' => $user->name, 'email' => $user->email, 'age' => $user->age] = Dataset::newUser($i);
-        $user->created_at = new \DateTimeImmutable(Dataset::DATE);
 
         return $user;
     }

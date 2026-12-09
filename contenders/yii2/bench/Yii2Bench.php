@@ -111,7 +111,6 @@ final class Yii2Bench extends OrmBench
             for ($j = 0; $j < $postsEach; ++$j) {
                 $post = new Post();
                 ['title' => $post->title, 'body' => $post->body] = Dataset::newPost($j);
-                $post->created_at = Dataset::DATE;
                 $post->user_id = $user->id;
                 $post->save();
             }
@@ -137,7 +136,6 @@ final class Yii2Bench extends OrmBench
     {
         $user = new User();
         ['name' => $user->name, 'email' => $user->email, 'age' => $user->age] = Dataset::newUser($i);
-        $user->created_at = Dataset::DATE;
 
         return $user;
     }

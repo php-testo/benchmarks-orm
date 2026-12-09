@@ -24,9 +24,6 @@ class User
     #[ORM\Column]
     public int $age;
 
-    #[ORM\Column(name: 'created_at')]
-    public \DateTimeImmutable $createdAt;
-
     /** @var Collection<int, Post> */
     #[ORM\OneToMany(targetEntity: Post::class, mappedBy: 'author', cascade: ['persist'])]
     public Collection $posts;

@@ -12,7 +12,6 @@ class User extends ActiveRecord
     public string $name;
     public string $email;
     public int $age;
-    public \DateTimeImmutable $createdAt;
 
     /** @var list<Post> */
     public array $posts = [];

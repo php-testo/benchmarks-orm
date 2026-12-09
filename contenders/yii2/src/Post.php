@@ -11,7 +11,6 @@ use yii\db\ActiveQuery;
  * @property int $user_id
  * @property string $title
  * @property string $body
- * @property string $created_at
  * @property User $author
  */
 final class Post extends Record

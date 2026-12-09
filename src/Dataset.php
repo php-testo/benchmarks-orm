@@ -21,7 +21,6 @@ final class Dataset
     public const TAGS = 50;
     public const TAG_STEP = 16;
     public const TAGS_PER_ARTICLE = 3;
-    public const DATE = '2026-01-01 12:00:00';
     public const DROP = [
         'DROP TABLE IF EXISTS article_tag',
         'DROP TABLE IF EXISTS articles',
@@ -41,20 +40,19 @@ final class Dataset
             $execute($sql);
         }
 
-        $date = self::DATE;
         foreach (\array_chunk(\range(1, self::USERS), 100) as $ids) {
-            $execute('INSERT INTO users (name, email, age, created_at) VALUES ' . \implode(', ', \array_map(
-                static fn(int $id): string => \sprintf("('User %d', 'user%d@example.com', %d, '%s')", $id, $id, 18 + $id % 50, $date),
+            $execute('INSERT INTO users (name, email, age) VALUES ' . \implode(', ', \array_map(
+                static fn(int $id): string => \sprintf("('User %d', 'user%d@example.com', %d)", $id, $id, 18 + $id % 50),
                 $ids,
             )));
 
             $posts = [];
             foreach ($ids as $id) {
                 for ($i = 1; $i <= self::POSTS_PER_USER; ++$i) {
-                    $posts[] = \sprintf("(%d, 'Post %d of user %d', '%s', '%s')", $id, $i, $id, \str_repeat('Lorem ipsum ', 20), $date);
+                    $posts[] = \sprintf("(%d, 'Post %d of user %d', '%s')", $id, $i, $id, \str_repeat('Lorem ipsum ', 20));
                 }
             }
-            $execute('INSERT INTO posts (user_id, title, body, created_at) VALUES ' . \implode(', ', $posts));
+            $execute('INSERT INTO posts (user_id, title, body) VALUES ' . \implode(', ', $posts));
         }
 
         $execute('INSERT INTO tags (name) VALUES ' . \implode(', ', \array_map(
@@ -122,15 +120,13 @@ final class Dataset
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name VARCHAR(255) NOT NULL,
                     email VARCHAR(255) NOT NULL,
-                    age INTEGER NOT NULL,
-                    created_at DATETIME NOT NULL
+                    age INTEGER NOT NULL
                 )',
                 'CREATE TABLE posts (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     user_id INTEGER NOT NULL REFERENCES users (id),
                     title VARCHAR(255) NOT NULL,
-                    body TEXT NOT NULL,
-                    created_at DATETIME NOT NULL
+                    body TEXT NOT NULL
                 )',
                 'CREATE INDEX posts_user_id ON posts (user_id)',
                 'CREATE TABLE tags (
@@ -153,15 +149,13 @@ final class Dataset
                     id SERIAL PRIMARY KEY,
                     name VARCHAR(255) NOT NULL,
                     email VARCHAR(255) NOT NULL,
-                    age INTEGER NOT NULL,
-                    created_at TIMESTAMP(0) NOT NULL
+                    age INTEGER NOT NULL
                 )',
                 'CREATE TABLE posts (
                     id SERIAL PRIMARY KEY,
                     user_id INTEGER NOT NULL REFERENCES users (id),
                     title VARCHAR(255) NOT NULL,
-                    body TEXT NOT NULL,
-                    created_at TIMESTAMP(0) NOT NULL
+                    body TEXT NOT NULL
                 )',
                 'CREATE INDEX posts_user_id ON posts (user_id)',
                 'CREATE TABLE tags (
@@ -184,15 +178,13 @@ final class Dataset
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     name VARCHAR(255) NOT NULL,
                     email VARCHAR(255) NOT NULL,
-                    age INT NOT NULL,
-                    created_at DATETIME NOT NULL
+                    age INT NOT NULL
                 ) ENGINE=InnoDB',
                 'CREATE TABLE posts (
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     user_id INT NOT NULL,
                     title VARCHAR(255) NOT NULL,
                     body TEXT NOT NULL,
-                    created_at DATETIME NOT NULL,
                     INDEX posts_user_id (user_id),
                     FOREIGN KEY (user_id) REFERENCES users (id)
                 ) ENGINE=InnoDB',

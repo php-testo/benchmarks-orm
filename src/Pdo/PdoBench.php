@@ -81,7 +81,7 @@ final class PdoBench extends OrmBench
     protected function postsWithAuthors(int $limit): iterable
     {
         $statement = $this->statement(
-            'SELECT p.*, u.name AS u_name, u.email AS u_email, u.age AS u_age, u.created_at AS u_created_at
+            'SELECT p.*, u.name AS u_name, u.email AS u_email, u.age AS u_age
             FROM posts p JOIN users u ON u.id = p.user_id ORDER BY p.id LIMIT ?',
         );
         $statement->bindValue(1, $limit, \PDO::PARAM_INT);
@@ -96,7 +96,6 @@ final class PdoBench extends OrmBench
                 'name' => $row['u_name'],
                 'email' => $row['u_email'],
                 'age' => $row['u_age'],
-                'created_at' => $row['u_created_at'],
             ]);
             $posts[] = $post;
         }
@@ -185,12 +184,11 @@ final class PdoBench extends OrmBench
             for ($j = 0; $j < $postsEach; ++$j) {
                 $post = new Post();
                 ['title' => $post->title, 'body' => $post->body] = Dataset::newPost($j);
-                $post->createdAt = new \DateTimeImmutable(Dataset::DATE);
                 $post->author = $user;
                 $post->userId = $user->id;
                 $post->id = $this->insert(
-                    'INSERT INTO posts (user_id, title, body, created_at) VALUES (?, ?, ?, ?)',
-                    [$user->id, $post->title, $post->body, $post->createdAt->format('Y-m-d H:i:s')],
+                    'INSERT INTO posts (user_id, title, body) VALUES (?, ?, ?)',
+                    [$user->id, $post->title, $post->body],
                 );
                 $user->posts[] = $post;
             }
@@ -218,10 +216,9 @@ final class PdoBench extends OrmBench
     {
         $user = new User();
         ['name' => $user->name, 'email' => $user->email, 'age' => $user->age] = Dataset::newUser($i);
-        $user->createdAt = new \DateTimeImmutable(Dataset::DATE);
         $user->id = $this->insert(
-            'INSERT INTO users (name, email, age, created_at) VALUES (?, ?, ?, ?)',
-            [$user->name, $user->email, $user->age, $user->createdAt->format('Y-m-d H:i:s')],
+            'INSERT INTO users (name, email, age) VALUES (?, ?, ?)',
+            [$user->name, $user->email, $user->age],
         );
 
         return $user;

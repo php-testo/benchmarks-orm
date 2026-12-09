@@ -49,8 +49,8 @@ final class CycleArBench extends OrmBench
                 Schema::DATABASE => 'default',
                 Schema::TABLE => 'users',
                 Schema::PRIMARY_KEY => 'id',
-                Schema::COLUMNS => ['id', 'name', 'email', 'age', 'createdAt' => 'created_at'],
-                Schema::TYPECAST => ['id' => 'int', 'age' => 'int', 'createdAt' => 'datetime'],
+                Schema::COLUMNS => ['id', 'name', 'email', 'age'],
+                Schema::TYPECAST => ['id' => 'int', 'age' => 'int'],
                 Schema::SCHEMA => [],
                 Schema::RELATIONS => [
                     'posts' => [
@@ -71,8 +71,8 @@ final class CycleArBench extends OrmBench
                 Schema::DATABASE => 'default',
                 Schema::TABLE => 'posts',
                 Schema::PRIMARY_KEY => 'id',
-                Schema::COLUMNS => ['id', 'userId' => 'user_id', 'title', 'body', 'createdAt' => 'created_at'],
-                Schema::TYPECAST => ['id' => 'int', 'userId' => 'int', 'createdAt' => 'datetime'],
+                Schema::COLUMNS => ['id', 'userId' => 'user_id', 'title', 'body'],
+                Schema::TYPECAST => ['id' => 'int', 'userId' => 'int'],
                 Schema::SCHEMA => [],
                 Schema::RELATIONS => [
                     'author' => [
@@ -230,7 +230,6 @@ final class CycleArBench extends OrmBench
             for ($j = 0; $j < $postsEach; ++$j) {
                 $post = new Post();
                 ['title' => $post->title, 'body' => $post->body] = Dataset::newPost($j);
-                $post->createdAt = new \DateTimeImmutable(Dataset::DATE);
                 $post->author = $user;
                 $user->posts[] = $post;
             }
@@ -257,7 +256,6 @@ final class CycleArBench extends OrmBench
     {
         $user = new User();
         ['name' => $user->name, 'email' => $user->email, 'age' => $user->age] = Dataset::newUser($i);
-        $user->createdAt = new \DateTimeImmutable(Dataset::DATE);
 
         return $user;
     }

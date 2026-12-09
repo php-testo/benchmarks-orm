@@ -13,7 +13,6 @@ final class User extends ActiveRecord
     public string $name;
     public string $email;
     public int $age;
-    public \DateTimeImmutable $created_at;
 
     public function tableName(): string
     {

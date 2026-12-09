@@ -11,7 +11,6 @@ use yii\db\ActiveQuery;
  * @property string $name
  * @property string $email
  * @property int $age
- * @property string $created_at
  * @property list<Post> $posts
  */
 final class User extends Record

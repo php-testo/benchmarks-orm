@@ -13,7 +13,6 @@ final class Post extends ActiveRecord
     public int $user_id;
     public string $title;
     public string $body;
-    public \DateTimeImmutable $created_at;
 
     public function tableName(): string
     {
