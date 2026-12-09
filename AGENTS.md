@@ -19,6 +19,7 @@ Every number is a ratio to the PDO baseline, so a change is only valid when the 
 ## Generated files
 
 - The README section between `<!-- results:start -->` and `<!-- results:end -->` and `results.json` are written by the Benchmarks workflow on the release PR (`bin/report --write`, `--json`). Numbers from a local machine never go there.
+- Every push to `main` rebuilds the release PR and drops its results until the benchmarks commit new ones. The release PR is ready to merge only when its `Release results` status is green; merged earlier, the release ships stale `results.json` and Publish rejects it.
 - `CHANGELOG.md` and `.github/version.json` belong to release-please.
 - `schema/results.schema.json` is the contract with the Testo site (php-testo.github.io), which renders every published `results.json`. A change that breaks old documents bumps the `schema` const, and the site needs a matching change.
 
