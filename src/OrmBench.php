@@ -88,6 +88,20 @@ abstract class OrmBench
     }
 
     /**
+     * 100 articles with their tags loaded eagerly: 300 links to 50 distinct tags, each tag shared by 6 articles.
+     */
+    #[Bench\Revs(50)]
+    public function benchEagerManyToMany(): void
+    {
+        $this->clear();
+        foreach ($this->articlesWithTags(100) as $article) {
+            foreach ($this->articleTags($article) as $tag) {
+                $tag->name;
+            }
+        }
+    }
+
+    /**
      * 100 posts, then each author through a lazy reference: 10 distinct users loaded on demand.
      */
     #[Bench\Revs(50)]
@@ -179,6 +193,22 @@ abstract class OrmBench
             \is_array($users) ? $users : \iterator_to_array($users, false),
         ));
         $this->clear();
+        $articles = $this->articlesWithTags(100);
+        $links = [];
+        foreach ($articles as $article) {
+            foreach ($this->articleTags($article) as $tag) {
+                $links[] = "{$article->id}:{$tag->id}:{$tag->name}";
+            }
+        }
+        \sort($links);
+        $facts['eager manyToMany articles'] = $count($articles);
+        $facts['eager manyToMany links'] = \count($links);
+        $facts['eager manyToMany tags'] = \count(\array_unique(\array_map(
+            static fn(string $link): string => \explode(':', $link)[1],
+            $links,
+        )));
+        $facts['eager manyToMany hash'] = \md5(\implode(',', $links));
+        $this->clear();
         $facts['lazy belongsTo authors'] = $names($this->posts(100));
         $this->clear();
         $facts['all posts'] = $count($this->posts($all));
@@ -264,6 +294,16 @@ abstract class OrmBench
      * The users with an id up to `$maxId` with all their posts.
      */
     abstract protected function usersWithPosts(int $maxId): iterable;
+
+    /**
+     * The articles with an id up to `$maxId` with all their tags.
+     */
+    abstract protected function articlesWithTags(int $maxId): iterable;
+
+    /**
+     * The tags of an article loaded by {@see articlesWithTags()}.
+     */
+    abstract protected function articleTags(object $article): iterable;
 
     abstract protected function authorName(object $post): string;
 

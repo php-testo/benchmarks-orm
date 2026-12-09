@@ -90,6 +90,18 @@ final class DoctrineBench extends OrmBench
             ->getResult();
     }
 
+    protected function articlesWithTags(int $maxId): iterable
+    {
+        return $this->em->createQuery('SELECT a, t FROM ' . Article::class . ' a JOIN a.tags t WHERE a.id <= :max')
+            ->setParameter('max', $maxId)
+            ->getResult();
+    }
+
+    protected function articleTags(object $article): iterable
+    {
+        return $article->tags;
+    }
+
     protected function authorName(object $post): string
     {
         return $post->author->name;

@@ -126,6 +126,36 @@ final class PdoBench extends OrmBench
     }
 
     /**
+     * One object per tag, shared by every article that has it, as an identity map would.
+     */
+    protected function articlesWithTags(int $maxId): iterable
+    {
+        $statement = $this->statement('SELECT * FROM articles WHERE id <= ?');
+        $statement->execute([$maxId]);
+        $articles = [];
+        foreach ($statement->fetchAll() as $row) {
+            $article = Article::fromRow($row);
+            $articles[$article->id] = $article;
+        }
+
+        $statement = $this->statement(
+            'SELECT l.article_id, t.id, t.name FROM article_tag l JOIN tags t ON t.id = l.tag_id WHERE l.article_id <= ?',
+        );
+        $statement->execute([$maxId]);
+        $tags = [];
+        foreach ($statement->fetchAll() as $row) {
+            $articles[(int) $row['article_id']]->tags[] = $tags[$row['id']] ??= Tag::fromRow($row);
+        }
+
+        return $articles;
+    }
+
+    protected function articleTags(object $article): iterable
+    {
+        return $article->tags;
+    }
+
+    /**
      * Loads an author on first access and reuses it for the other posts, as an identity map would.
      */
     protected function authorName(object $post): string

@@ -80,6 +80,53 @@ final class CycleMapperBench extends OrmBench
                     ],
                 ],
             ],
+            Article::class => [
+                Schema::ROLE => 'article',
+                Schema::MAPPER => PromiseMapper::class,
+                Schema::DATABASE => 'default',
+                Schema::TABLE => 'articles',
+                Schema::PRIMARY_KEY => 'id',
+                Schema::COLUMNS => ['id', 'title'],
+                Schema::TYPECAST => ['id' => 'int'],
+                Schema::SCHEMA => [],
+                Schema::RELATIONS => [
+                    'tags' => [
+                        Relation::TYPE => Relation::MANY_TO_MANY,
+                        Relation::TARGET => Tag::class,
+                        Relation::LOAD => Relation::LOAD_PROMISE,
+                        Relation::SCHEMA => [
+                            Relation::CASCADE => true,
+                            Relation::THROUGH_ENTITY => ArticleTag::class,
+                            Relation::INNER_KEY => 'id',
+                            Relation::OUTER_KEY => 'id',
+                            Relation::THROUGH_INNER_KEY => 'articleId',
+                            Relation::THROUGH_OUTER_KEY => 'tagId',
+                        ],
+                    ],
+                ],
+            ],
+            Tag::class => [
+                Schema::ROLE => 'tag',
+                Schema::MAPPER => PromiseMapper::class,
+                Schema::DATABASE => 'default',
+                Schema::TABLE => 'tags',
+                Schema::PRIMARY_KEY => 'id',
+                Schema::COLUMNS => ['id', 'name'],
+                Schema::TYPECAST => ['id' => 'int'],
+                Schema::SCHEMA => [],
+                Schema::RELATIONS => [],
+            ],
+            ArticleTag::class => [
+                Schema::ROLE => 'articleTag',
+                Schema::MAPPER => PromiseMapper::class,
+                Schema::DATABASE => 'default',
+                Schema::TABLE => 'article_tag',
+                Schema::PRIMARY_KEY => ['articleId', 'tagId'],
+                Schema::COLUMNS => ['articleId' => 'article_id', 'tagId' => 'tag_id'],
+                Schema::TYPECAST => ['articleId' => 'int', 'tagId' => 'int'],
+                Schema::SCHEMA => [],
+                Schema::RELATIONS => [],
+            ],
         ]));
         $this->orm->prepareServices();
     }
@@ -134,6 +181,19 @@ final class CycleMapperBench extends OrmBench
             ->load('posts')
             ->where('id', '<=', $maxId)
             ->fetchAll();
+    }
+
+    protected function articlesWithTags(int $maxId): iterable
+    {
+        return $this->orm->getRepository(Article::class)->select()
+            ->load('tags')
+            ->where('id', '<=', $maxId)
+            ->fetchAll();
+    }
+
+    protected function articleTags(object $article): iterable
+    {
+        return $article->tags;
     }
 
     /**

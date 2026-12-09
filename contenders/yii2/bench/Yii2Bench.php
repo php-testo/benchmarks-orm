@@ -76,6 +76,16 @@ final class Yii2Bench extends OrmBench
         return User::find()->with('posts')->where(['<=', 'id', $maxId])->all();
     }
 
+    protected function articlesWithTags(int $maxId): iterable
+    {
+        return Article::find()->with('tags')->where(['<=', 'id', $maxId])->all();
+    }
+
+    protected function articleTags(object $article): iterable
+    {
+        return $article->tags;
+    }
+
     protected function authorName(object $post): string
     {
         return $post->author->name;
