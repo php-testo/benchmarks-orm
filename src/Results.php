@@ -22,6 +22,7 @@ final class Results
         'benchArrays100' => ['arrays100', 'read', '100 rows as arrays'],
         'benchEagerBelongsTo' => ['eagerBelongsTo', 'relations', 'Eager belongs-to, 100 posts'],
         'benchEagerHasMany' => ['eagerHasMany', 'relations', 'Eager has-many, 20 users'],
+        'benchEagerManyToMany' => ['eagerManyToMany', 'relations', 'Eager many-to-many, 100 articles'],
         'benchLazyBelongsTo' => ['lazyBelongsTo', 'relations', 'Lazy belongs-to, 100 posts'],
         'benchAllPosts' => ['allPosts', 'bulk', 'All 10 000 posts'],
         'benchInsert' => ['insert', 'write', 'Insert 100 users'],

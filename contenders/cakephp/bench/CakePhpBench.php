@@ -23,6 +23,7 @@ final class CakePhpBench extends OrmBench
     private Connection $db;
     private UsersTable $users;
     private PostsTable $posts;
+    private ArticlesTable $articles;
 
     protected function boot(): void
     {
@@ -35,6 +36,7 @@ final class CakePhpBench extends OrmBench
         $locator = TableRegistry::getTableLocator();
         $this->users = $locator->get('Users', ['className' => UsersTable::class]);
         $this->posts = $locator->get('Posts', ['className' => PostsTable::class]);
+        $this->articles = $locator->get('Articles', ['className' => ArticlesTable::class]);
         Database::isMemory() and Dataset::load(fn(string $sql): int => $this->db->execute($sql)->rowCount());
     }
 
@@ -78,6 +80,16 @@ final class CakePhpBench extends OrmBench
     protected function usersWithPosts(int $maxId): iterable
     {
         return $this->users->find()->contain(['Posts'])->where(['id <=' => $maxId])->all();
+    }
+
+    protected function articlesWithTags(int $maxId): iterable
+    {
+        return $this->articles->find()->contain(['Tags'])->where(['Articles.id <=' => $maxId])->all();
+    }
+
+    protected function articleTags(object $article): iterable
+    {
+        return $article->tags;
     }
 
     protected function authorName(object $post): string

@@ -70,6 +70,16 @@ final class EloquentBench extends OrmBench
         return User::query()->with('posts')->where('id', '<=', $maxId)->get();
     }
 
+    protected function articlesWithTags(int $maxId): iterable
+    {
+        return Article::query()->with('tags')->where('id', '<=', $maxId)->get();
+    }
+
+    protected function articleTags(object $article): iterable
+    {
+        return $article->tags;
+    }
+
     protected function authorName(object $post): string
     {
         return $post->author->name;
