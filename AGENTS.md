@@ -1,0 +1,30 @@
+# AGENTS.md
+
+Benchmarks of PHP ORMs against hand-written PDO. [README.md](README.md) explains the method, the scenarios, the commands and how to add a contender: read it before changing anything that affects the numbers.
+
+## Fairness
+
+Every number is a ratio to the PDO baseline, so a change is only valid when the work stays identical:
+
+- `php bin/verify` is the gate: every contender loads and writes exactly the rows PDO does. Run it after touching a contender, `src/Pdo/` or `OrmBench`.
+- A scenario lives in four places that change together: the subject in `src/OrmBench.php`, the PDO baseline in `src/Pdo/`, every `contenders/*/bench/*Bench.php`, and the Scenarios table in the README.
+- Each ORM runs its idiomatic, production-like path, and PDO runs at its best. Tuning one contender is a change to the comparison: say so in the PR.
+
+## Contenders
+
+- Each `contenders/<name>` is a separate composer project with its own `vendor/`. ORM packages go into its `composer.json`, never into the root one.
+- Contenders pin exact versions (`"2.19.1"`, no ranges): Renovate bumps them as `deps:` PRs, and the report names the version it measured. `composer.lock` is ignored everywhere.
+- A new contender also needs its packages in the `matchPackageNames` list of `.github/renovate.json`, or Renovate never bumps it. The README steps omit this.
+- The namespace is `DbInterop\Benchmarks\…` for historical reasons; keep it.
+
+## Generated files
+
+- The README section between `<!-- results:start -->` and `<!-- results:end -->` and `results.json` are written by the Benchmarks workflow on the release PR (`bin/report --write`, `--json`). Numbers from a local machine never go there.
+- `CHANGELOG.md` and `.github/version.json` belong to release-please.
+- `schema/results.schema.json` is the contract with the Testo site (php-testo.github.io), which renders every published `results.json`. A change that breaks old documents bumps the `schema` const, and the site needs a matching change.
+
+## Code and commits
+
+- PHP 8.5. Code style is spiral/code-style, installed in `vendor-bin/code-style`: `composer bin code-style install`, then `composer cs:fix`. CI also fixes style on every push.
+- Commits follow Conventional Commits; release-please builds the changelog from them. `feat`, `fix`, `perf`, `docs`, `deps` and `refactor` reach the changelog, while `ci`, `chore`, `test` and `style` stay out of it (`.github/.release-please-config.json`). A change to how something is measured is `fix` or `feat`, since it moves the numbers.
+- Code, comments and docs are in English.
