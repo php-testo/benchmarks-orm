@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/php-testo/benchmarks-orm/compare/1.2.0...1.2.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* leave dates out of the dataset ([#21](https://github.com/php-testo/benchmarks-orm/issues/21)) ([ef92dee](https://github.com/php-testo/benchmarks-orm/commit/ef92deea0b8ed187c26900a9dfabba2ee8c5192c))
+
 ## [1.2.0](https://github.com/php-testo/benchmarks-orm/compare/1.1.1...1.2.0) (2026-12-09)
 
 
