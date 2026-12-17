@@ -5,6 +5,7 @@
     "require": {
         "php": ">=8.5",
         "yiisoft/active-record": "1.1.0",
+        "yiisoft/db": "2.1.0",
         "yiisoft/db-mysql": "2.0.0",
         "yiisoft/db-pgsql": "2.0.1",
         "yiisoft/db-sqlite": "2.0.0"

@@ -4,6 +4,7 @@
     "license": "BSD-3-Clause",
     "require": {
         "php": ">=8.5",
+        "cakephp/database": "5.4.5",
         "cakephp/orm": "5.4.5"
     },
     "autoload": {

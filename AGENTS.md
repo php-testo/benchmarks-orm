@@ -13,7 +13,7 @@ Every number is a ratio to the PDO baseline, so a change is only valid when the 
 ## Contenders
 
 - Each `contenders/<name>` is a separate composer project with its own `vendor/`. ORM packages go into its `composer.json`, never into the root one.
-- Contenders pin exact versions (`"2.19.1"`, no ranges): Renovate bumps them as `deps:` PRs, and the report names the version it measured. `composer.lock` is ignored everywhere.
+- Contenders pin exact versions of the ORM and its DBAL (`"2.19.1"`, no ranges); supporting packages such as `symfony/cache` take a range and stay out of `renovate.json`. Renovate bumps the pinned ones as `deps:` PRs, and the report names the version it measured. `composer.lock` is ignored everywhere.
 - The namespace is `DbInterop\Benchmarks\…` for historical reasons; keep it.
 
 ## Generated files

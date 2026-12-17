@@ -4,8 +4,9 @@
     "license": "BSD-3-Clause",
     "require": {
         "php": ">=8.5",
+        "doctrine/dbal": "4.6.0",
         "doctrine/orm": "3.8.0",
-        "symfony/cache": "8.2.0"
+        "symfony/cache": "^8.2"
     },
     "autoload": {
         "psr-4": {

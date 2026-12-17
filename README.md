@@ -180,4 +180,4 @@ DB=pgsql php bin/run cycle doctrine -- --iterations=5
 1. Create `contenders/<name>` with a `composer.json` that autoloads `DbInterop\Benchmarks\<Name>\` from `src/`.
 2. Put the entities into `src/` and a `bench/<Name>Bench.php` extending [`OrmBench`](src/OrmBench.php).
 3. Register it in [`Contenders`](src/Contenders.php) and make `php bin/verify <name>` pass.
-4. Add its packages to `matchPackageNames` in [`renovate.json`](.github/renovate.json), so Renovate bumps them.
+4. Pin the exact versions of the ORM and its DBAL in that `composer.json`, and add both to `matchPackageNames` in [`renovate.json`](.github/renovate.json), so Renovate bumps them.
