@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/php-testo/benchmarks-orm/compare/1.3.0...1.4.0) (2026-12-19)
+
+
+### Features
+
+* measure PDO on SQLite in memory on every runner as a reference ([#26](https://github.com/php-testo/benchmarks-orm/issues/26)) ([3d97bdf](https://github.com/php-testo/benchmarks-orm/commit/3d97bdf5c67ec1b07d6c0cc016c3c21a9549c26d))
+
 ## [1.3.0](https://github.com/php-testo/benchmarks-orm/compare/1.2.1...1.3.0) (2026-12-19)
 
 
