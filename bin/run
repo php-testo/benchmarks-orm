@@ -7,6 +7,9 @@ declare(strict_types=1);
  * Runs PHPBench once per contender, each time together with the PDO baseline, so every ORM is measured against
  * PDO in the same run. Results go to `results/<db>/<contender>.xml`.
  *
+ * On PostgreSQL and MySQL the runner also measures PDO on SQLite in memory, three times spread over the job, into
+ * `results/<db>/reference-<n>.xml`: the time the queries take in PHP without a database server, on this machine.
+ *
  *     php bin/run [contender...] [-- phpbench options]
  *     DB=pgsql php bin/run cycle doctrine -- --iterations=3
  */
@@ -21,36 +24,56 @@ $names = \array_slice($argv, 1, $split === false ? null : $split - 1) ?: \array_
 $options = $split === false ? [] : \array_slice($argv, $split + 1);
 $root = Contenders::root();
 $php = \escapeshellarg(\PHP_BINARY);
+$driver = Database::driver();
 
 if (!Database::isMemory()) {
     \passthru("{$php} " . \escapeshellarg("{$root}/bin/seed"), $code);
     $code === 0 or exit($code);
 }
 
-$dir = "{$root}/results/" . Database::driver();
+$dir = "{$root}/results/{$driver}";
 \is_dir($dir) or \mkdir($dir, 0o777, true);
 
 // Each database runs on its own runner: the report needs the machine and the server version of this one.
 \file_put_contents("{$dir}/env.json", \json_encode(Database::environment(), \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR));
 
-foreach ($names as $name) {
-    isset(Contenders::ALL[$name]) or throw new \InvalidArgumentException("Unknown contender `{$name}`.");
-    \putenv("CONTENDER={$name}");
-    echo "\n### {$name} on ", Database::driver(), "\n";
+$bench = static function (array $files, string $dump) use ($php, $root, $options): void {
     $command = \implode(' ', [
         $php,
         \escapeshellarg("{$root}/vendor/bin/phpbench"),
         'run',
-        \escapeshellarg("{$root}/src/Pdo/PdoBench.php"),
-        \escapeshellarg(Contenders::benchFile($name)),
+        ...\array_map(\escapeshellarg(...), $files),
         '--config=' . \escapeshellarg("{$root}/phpbench.json"),
         '--report=contender',
         '--progress=dots',
-        '--dump-file=' . \escapeshellarg("{$dir}/{$name}.xml"),
+        '--dump-file=' . \escapeshellarg($dump),
         ...\array_map(\escapeshellarg(...), $options),
     ]);
     \passthru($command, $code);
     $code === 0 or exit($code);
+};
+
+// The benchmark processes read the database from `DB`, so it is switched for the run and restored for the contenders.
+$reference = static function (int $run) use ($bench, $root, $dir, $driver): void {
+    if ($driver === 'sqlite') {
+        return;
+    }
+    echo "\n### PDO on SQLite in memory, reference run {$run}\n";
+    \putenv('DB=sqlite');
+    \putenv('CONTENDER');
+    $bench(["{$root}/src/Pdo/PdoBench.php"], "{$dir}/reference-{$run}.xml");
+    \putenv("DB={$driver}");
+};
+
+$middle = \intdiv(\count($names) - 1, 2);
+$reference(1);
+foreach ($names as $i => $name) {
+    isset(Contenders::ALL[$name]) or throw new \InvalidArgumentException("Unknown contender `{$name}`.");
+    \putenv("CONTENDER={$name}");
+    echo "\n### {$name} on {$driver}\n";
+    $bench(["{$root}/src/Pdo/PdoBench.php", Contenders::benchFile($name)], "{$dir}/{$name}.xml");
     // The report may run elsewhere, without the contender's composer.lock.
     \file_put_contents("{$dir}/{$name}.version", Contenders::version($name));
+    $i === $middle and $reference(2);
 }
+$reference(3);

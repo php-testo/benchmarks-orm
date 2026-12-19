@@ -9,6 +9,7 @@ namespace DbInterop\Benchmarks;
  * described by `schema/results.schema.json`.
  *
  * Each ORM time is divided by the median of the PDO times measured alongside every contender on the same runner.
+ * Each database also carries a `reference`: PDO on SQLite in memory, measured on that runner.
  */
 final class Results
 {
@@ -96,6 +97,7 @@ final class Results
                 $version = \trim((string) @\file_get_contents("{$dir}/{$db}/{$name}.version")) ?: Contenders::version($name);
                 $versions[$name][$version] = true;
             }
+            $reference = self::reference($dir, $db, $baseline);
 
             $databases[] = [
                 'id' => $db,
@@ -110,6 +112,7 @@ final class Results
                     'php' => $first['php'],
                 ],
                 'baseline' => $baseline,
+                ...($reference === [] ? [] : ['reference' => $reference]),
                 'results' => $results,
             ];
         }
@@ -167,6 +170,33 @@ final class Results
         $manifest = \json_decode((string) \file_get_contents(Contenders::root() . '/.github/version.json'), true);
 
         return $manifest['.'] ?? throw new \RuntimeException('.github/version.json has no version.');
+    }
+
+    /**
+     * PDO on SQLite in memory, measured on the runner of `$db`: what the queries cost in PHP without a database
+     * server, on the same machine as the contenders. On SQLite that is the baseline itself.
+     *
+     * @param array<string, array{time: float, memory: int, runs: int}> $baseline Keyed by scenario id.
+     * @return array<string, array{time: float, runs: int}> Keyed by scenario id; empty when the runner measured none.
+     */
+    private static function reference(string $dir, string $db, array $baseline): array
+    {
+        if ($db === 'sqlite') {
+            return \array_map(static fn(array $pdo): array => ['time' => $pdo['time'], 'runs' => $pdo['runs']], $baseline);
+        }
+
+        $dumps = \array_map(self::readDump(...), \glob("{$dir}/{$db}/reference-*.xml") ?: []);
+        $reference = [];
+        foreach (self::SCENARIOS as $subject => [$id]) {
+            $runs = [];
+            foreach ($dumps as $dump) {
+                isset($dump['subjects'][Contenders::BASELINE][$subject])
+                    and $runs[] = $dump['subjects'][Contenders::BASELINE][$subject]['time'];
+            }
+            $runs === [] or $reference[$id] = ['time' => \round(self::median($runs), 3), 'runs' => \count($runs)];
+        }
+
+        return $reference;
     }
 
     /**

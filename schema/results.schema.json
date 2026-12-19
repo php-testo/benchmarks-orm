@@ -94,6 +94,21 @@
                             }
                         }
                     },
+                    "reference": {
+                        "description": "PDO on SQLite in memory, keyed by scenario id, measured on the runner of this database: what the queries cost in PHP without a database server, on the same machine as the contenders. On SQLite, the baseline itself. Absent from runs published before it was measured.",
+                        "type": "object",
+                        "minProperties": 1,
+                        "propertyNames": {"$ref": "#/$defs/id"},
+                        "additionalProperties": {
+                            "type": "object",
+                            "required": ["time", "runs"],
+                            "additionalProperties": false,
+                            "properties": {
+                                "time": {"$ref": "#/$defs/time"},
+                                "runs": {"type": "integer", "minimum": 1}
+                            }
+                        }
+                    },
                     "results": {
                         "description": "Keyed by contender id, then by scenario id.",
                         "type": "object",
