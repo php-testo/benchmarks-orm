@@ -9,7 +9,8 @@ namespace DbInterop\Benchmarks;
  * described by `schema/results.schema.json`.
  *
  * Each ORM time is divided by the median of the PDO times measured alongside every contender on the same runner.
- * Each database also carries a `reference`: PDO on SQLite in memory, measured on that runner.
+ * Each database also carries a `reference`: PDO on SQLite in memory, measured on that runner, and a `metronome`:
+ * ORM-like PHP code without a database, measured on that runner.
  */
 final class Results
 {
@@ -98,6 +99,7 @@ final class Results
                 $versions[$name][$version] = true;
             }
             $reference = self::reference($dir, $db, $baseline);
+            $metronome = self::referenceRuns($dir, $db, Metronome\MetronomeBench::class);
 
             $databases[] = [
                 'id' => $db,
@@ -113,6 +115,7 @@ final class Results
                 ],
                 'baseline' => $baseline,
                 ...($reference === [] ? [] : ['reference' => $reference]),
+                ...($metronome === [] ? [] : ['metronome' => $metronome]),
                 'results' => $results,
             ];
         }
@@ -203,13 +206,22 @@ final class Results
             return \array_map(static fn(array $pdo): array => ['time' => $pdo['time'], 'runs' => $pdo['runs']], $baseline);
         }
 
+        return self::referenceRuns($dir, $db, Contenders::BASELINE);
+    }
+
+    /**
+     * The median times of one class over the reference runs of `$db`.
+     *
+     * @return array<string, array{time: float, runs: int}> Keyed by scenario id; empty when the runner measured none.
+     */
+    private static function referenceRuns(string $dir, string $db, string $class): array
+    {
         $dumps = \array_map(self::readDump(...), \glob("{$dir}/{$db}/reference-*.xml") ?: []);
         $reference = [];
         foreach (self::SCENARIOS as $subject => [$id]) {
             $runs = [];
             foreach ($dumps as $dump) {
-                isset($dump['subjects'][Contenders::BASELINE][$subject])
-                    and $runs[] = $dump['subjects'][Contenders::BASELINE][$subject]['time'];
+                isset($dump['subjects'][$class][$subject]) and $runs[] = $dump['subjects'][$class][$subject]['time'];
             }
             $runs === [] or $reference[$id] = ['time' => \round(self::median($runs), 3), 'runs' => \count($runs)];
         }

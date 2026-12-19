@@ -98,6 +98,21 @@
                             }
                         }
                     },
+                    "metronome": {
+                        "description": "The metronome, keyed by scenario id, measured on the runner of this database: the same scenarios on ORM-like PHP code without a database, frozen, so its time shows how fast the runner executes PHP. Absent from runs published before it was measured.",
+                        "type": "object",
+                        "minProperties": 1,
+                        "propertyNames": {"$ref": "#/$defs/id"},
+                        "additionalProperties": {
+                            "type": "object",
+                            "required": ["time", "runs"],
+                            "additionalProperties": false,
+                            "properties": {
+                                "time": {"$ref": "#/$defs/time"},
+                                "runs": {"type": "integer", "minimum": 1}
+                            }
+                        }
+                    },
                     "results": {
                         "description": "Keyed by contender id, then by scenario id.",
                         "type": "object",

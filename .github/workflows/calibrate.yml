@@ -1,0 +1,76 @@
+name: Calibrate
+
+# Temporary: runs the benchmarks of every database on four runners each, so the scores computed against the
+# metronome can be compared across machines. Commits nothing.
+on:
+  push:
+    branches: [feat/tally]
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    name: ${{ matrix.db }} ${{ matrix.copy }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, pgsql, mysql]
+        copy: [1, 2, 3, 4]
+    services:
+      pgsql:
+        image: postgres:18
+        env:
+          POSTGRES_DB: bench
+          POSTGRES_USER: bench
+          POSTGRES_PASSWORD: bench
+        ports:
+          - 15432:5432
+        options: >-
+          --health-cmd "pg_isready -U bench" --health-interval 2s --health-retries 30
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: bench
+          MYSQL_USER: bench
+          MYSQL_PASSWORD: bench
+          MYSQL_ROOT_PASSWORD: bench
+        ports:
+          - 13306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -ubench -pbench" --health-interval 2s --health-retries 30
+    env:
+      DB: ${{ matrix.db }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo, pdo_sqlite, pdo_pgsql, pdo_mysql, opcache
+          ini-values: opcache.enable_cli=1
+          coverage: none
+
+      - name: Install the pinned versions
+        run: |
+          composer update --no-interaction --no-progress
+          for contender in contenders/*/; do
+            composer update --working-dir="$contender" --no-interaction --no-progress
+          done
+
+      - name: Seed
+        run: php bin/seed
+
+      - name: Run
+        run: php bin/run
+
+      - name: Upload the results
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-${{ matrix.db }}-${{ matrix.copy }}
+          path: results/${{ matrix.db }}
