@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/php-testo/benchmarks-orm/compare/1.4.0...1.5.0) (2026-12-19)
+
+
+### Features
+
+* time a metronome on every runner and count the CPU work with Tally ([#28](https://github.com/php-testo/benchmarks-orm/issues/28)) ([d14bf58](https://github.com/php-testo/benchmarks-orm/commit/d14bf584c39b1ed64c9cec44549872cbf668a0d3))
+
+
+### Documentation
+
+* describe the metronome and what the Tally counts are for ([d14bf58](https://github.com/php-testo/benchmarks-orm/commit/d14bf584c39b1ed64c9cec44549872cbf668a0d3))
+
 ## [1.4.0](https://github.com/php-testo/benchmarks-orm/compare/1.3.0...1.4.0) (2026-12-19)
 
 
