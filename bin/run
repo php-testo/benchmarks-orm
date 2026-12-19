@@ -7,8 +7,9 @@ declare(strict_types=1);
  * Runs PHPBench once per contender, each time together with the PDO baseline, so every ORM is measured against
  * PDO in the same run. Results go to `results/<db>/<contender>.xml`.
  *
- * On PostgreSQL and MySQL the runner also measures PDO on SQLite in memory, three times spread over the job, into
- * `results/<db>/reference-<n>.xml`: the time the queries take in PHP without a database server, on this machine.
+ * Three times spread over the job, the runner also measures the metronome, ORM-like PHP code without a database, into
+ * `results/<db>/reference-<n>.xml`: how fast this machine runs PHP. On PostgreSQL and MySQL the same runs measure
+ * PDO on SQLite in memory: the time the queries take in PHP without a database server, on this machine.
  *
  *     php bin/run [contender...] [-- phpbench options]
  *     DB=pgsql php bin/run cycle doctrine -- --iterations=3
@@ -55,13 +56,17 @@ $bench = static function (array $files, string $dump) use ($php, $root, $options
 
 // The benchmark processes read the database from `DB`, so it is switched for the run and restored for the contenders.
 $reference = static function (int $run) use ($bench, $root, $dir, $driver): void {
-    if ($driver === 'sqlite') {
-        return;
-    }
-    echo "\n### PDO on SQLite in memory, reference run {$run}\n";
+    echo "\n### Metronome and PDO on SQLite in memory, reference run {$run}\n";
     \putenv('DB=sqlite');
     \putenv('CONTENDER');
-    $bench(["{$root}/src/Pdo/PdoBench.php"], "{$dir}/reference-{$run}.xml");
+    $bench(
+        [
+            "{$root}/src/Metronome/MetronomeBench.php",
+            // On SQLite, PDO runs next to every contender anyway.
+            ...($driver === 'sqlite' ? [] : ["{$root}/src/Pdo/PdoBench.php"]),
+        ],
+        "{$dir}/reference-{$run}.xml",
+    );
     \putenv("DB={$driver}");
 };
 

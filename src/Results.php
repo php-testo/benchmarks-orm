@@ -9,7 +9,8 @@ namespace DbInterop\Benchmarks;
  * described by `schema/results.schema.json`.
  *
  * Each ORM time is divided by the median of the PDO times measured alongside every contender on the same runner.
- * Each database also carries a `reference`: PDO on SQLite in memory, measured on that runner.
+ * Each database also carries a `reference`: PDO on SQLite in memory, measured on that runner, and a `metronome`:
+ * ORM-like PHP code without a database, measured on that runner.
  */
 final class Results
 {
@@ -98,6 +99,7 @@ final class Results
                 $versions[$name][$version] = true;
             }
             $reference = self::reference($dir, $db, $baseline);
+            $metronome = self::referenceRuns($dir, $db, Metronome\MetronomeBench::class);
 
             $databases[] = [
                 'id' => $db,
@@ -113,8 +115,15 @@ final class Results
                 ],
                 'baseline' => $baseline,
                 ...($reference === [] ? [] : ['reference' => $reference]),
+                ...($metronome === [] ? [] : ['metronome' => $metronome]),
                 'results' => $results,
             ];
+        }
+
+        $tally = self::tally("{$dir}/tally");
+        foreach (\array_keys($tally['results'] ?? []) as $name) {
+            $version = \trim((string) @\file_get_contents("{$dir}/tally/{$name}.version")) ?: Contenders::version($name);
+            $versions[$name][$version] = true;
         }
 
         $contenders = [];
@@ -159,6 +168,7 @@ final class Results
             )),
             'contenders' => $contenders,
             'databases' => $databases,
+            ...($tally === null ? [] : ['tally' => $tally]),
         ];
     }
 
@@ -196,18 +206,84 @@ final class Results
             return \array_map(static fn(array $pdo): array => ['time' => $pdo['time'], 'runs' => $pdo['runs']], $baseline);
         }
 
+        return self::referenceRuns($dir, $db, Contenders::BASELINE);
+    }
+
+    /**
+     * The median times of one class over the reference runs of `$db`.
+     *
+     * @return array<string, array{time: float, runs: int}> Keyed by scenario id; empty when the runner measured none.
+     */
+    private static function referenceRuns(string $dir, string $db, string $class): array
+    {
         $dumps = \array_map(self::readDump(...), \glob("{$dir}/{$db}/reference-*.xml") ?: []);
         $reference = [];
         foreach (self::SCENARIOS as $subject => [$id]) {
             $runs = [];
             foreach ($dumps as $dump) {
-                isset($dump['subjects'][Contenders::BASELINE][$subject])
-                    and $runs[] = $dump['subjects'][Contenders::BASELINE][$subject]['time'];
+                isset($dump['subjects'][$class][$subject]) and $runs[] = $dump['subjects'][$class][$subject]['time'];
             }
             $runs === [] or $reference[$id] = ['time' => \round(self::median($runs), 3), 'runs' => \count($runs)];
         }
 
         return $reference;
+    }
+
+    /**
+     * The counts of `bin/count`: one call of each scenario on SQLite in memory under CodSpeed's CPU simulation.
+     * The ratio is of the cycles, which add the simulated cache misses to the instructions.
+     *
+     * @return array<string, mixed>|null Null when nothing was counted.
+     */
+    private static function tally(string $dir): ?array
+    {
+        $counts = [];
+        foreach (\glob("{$dir}/*/*.json") ?: [] as $file) {
+            $result = \json_decode((string) \file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
+            $subject = \substr(\strrchr($result['id'], ':'), 1);
+            $id = self::SCENARIOS[$subject][0] ?? throw new \RuntimeException("{$file}: unknown scenario `{$subject}`.");
+            $metrics = $result['metrics'] ?? throw new \RuntimeException("{$file}: not counted: {$result['failure']}");
+            $counts[\basename(\dirname($file))][$id] = [
+                'instructions' => (int) $metrics['instructions'],
+                'cycles' => (int) $metrics['cycles'],
+                'memory' => (int) $metrics['memory'],
+            ];
+        }
+        if ($counts === []) {
+            return null;
+        }
+
+        $order = \array_column(self::SCENARIOS, 0);
+        $sort = static fn(array $byScenario): array => \array_replace(
+            \array_intersect_key(\array_fill_keys($order, null), $byScenario),
+            $byScenario,
+        );
+        $baseline = $sort($counts['pdo'] ?? throw new \RuntimeException("{$dir}/pdo: the PDO baseline was not counted."));
+        $results = [];
+        foreach (\array_keys(Contenders::ALL) as $name) {
+            foreach ($sort($counts[$name] ?? []) as $id => $metrics) {
+                $results[$name][$id] = [
+                    ...$metrics,
+                    'ratio' => \round($metrics['cycles'] / $baseline[$id]['cycles'], 4),
+                ];
+            }
+        }
+
+        $env = \json_decode((string) @\file_get_contents("{$dir}/env.json"), true) ?: [];
+        $composer = \json_decode((string) \file_get_contents(Contenders::root() . '/vendor-bin/tally/composer.json'), true);
+
+        return [
+            'version' => $composer['require']['phpstan/tally'],
+            'machine' => [
+                'cpu' => $env['cpu'] ?? '?',
+                'cores' => $env['cores'] ?? 0,
+                'os' => $env['os'] ?? '?',
+                'runner' => $env['runner'] ?? null,
+                'php' => $env['php'] ?? '?',
+            ],
+            'baseline' => $baseline,
+            'results' => $results,
+        ];
     }
 
     /**

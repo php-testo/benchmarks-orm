@@ -124,7 +124,9 @@ Peak memory of the process loading all 10 000 posts:
 - **Same work.** Every contender implements the operations of [`OrmBench`](src/OrmBench.php), and `bin/verify` checks before each run that it loads and writes exactly the rows the PDO baseline does.
 - **One process per contender.** Each ORM lives in `contenders/<name>` with its own `composer.json`, so their dependencies never meet. [PHPBench](https://github.com/phpbench/phpbench) runs every iteration in a fresh process.
 - **Relative to PDO.** Each ORM runs together with the PDO baseline, all of one database on the same runner, and the tables show ORM time divided by the median PDO time of those runs. The ratio can be compared across databases and runners, where absolute times can't; the absolute time and its relative standard deviation are shown next to it.
-- **A reference on every runner.** The PostgreSQL and MySQL runners also measure PDO on SQLite in memory, three times spread over the job, and `results.json` carries the median as `reference`: what the queries cost in PHP without a database server, on the same machine as the contenders. The Testo site measures the overhead of an ORM against it, so neither the latency of the database nor the speed of the runner moves the score.
+- **A reference on every runner.** The PostgreSQL and MySQL runners also measure PDO on SQLite in memory, three times spread over the job, and `results.json` carries the median as `reference`: what the queries cost in PHP without a database server, on the same machine as the contenders.
+- **A metronome on every runner.** Runners differ in CPU model, and PHP code does not speed up on a faster CPU by as much as PDO and SQLite, which are mostly C. So every runner also times the metronome, three times spread over the job: [a small data mapper](src/Metronome) over PHP arrays that compiles queries, casts rows onto entities, keeps an identity map, loads relations and flushes a unit of work, the same work as PDO in every scenario. `results.json` carries the median as `metronome`, and the Testo site scores the overhead of an ORM against it. ORMs still differ among themselves in how a CPU model suits them, so a score moves by about 5 % between runners with different CPUs.
+- **CPU work, counted instead of timed.** `bin/count` runs every scenario once more on SQLite in memory under [Tally](https://github.com/phpstan/tally), which counts CPU instructions and estimates cycles under CodSpeed's CPU simulation, the same on any machine, and `results.json` carries them as `tally`. The counts show how the work of an ORM changes from release to release without the noise of the runner. They are no score: the simulation leaves out branch prediction, so it counts the PHP code of an ORM several times cheaper against the C code of PDO than a real CPU runs it.
 - **PDO at its best.** The baseline uses prepared statements and one round trip per row written: `INSERT … RETURNING id` on PostgreSQL, where `lastInsertId()` would query the sequence again.
 - **Reads start cold.** The identity map is cleared before each read, except in "100 rows fetched again", which repeats a query while its entities are still loaded.
 - **Writes are rolled back.** Each write runs in a transaction that is rolled back, so the data never drifts.
@@ -173,6 +175,9 @@ php bin/report --json=results.json && php bin/validate results.json
 
 docker compose up -d --wait     # PostgreSQL on 15432, MySQL on 13306
 DB=pgsql php bin/run cycle doctrine -- --iterations=5
+
+composer bin tally install      # Linux only
+php bin/count cycle-mapper      # PDO and Cycle under Tally: results/tally/*/
 ```
 
 `bin/run` passes everything after `--` to PHPBench. The connection is set by `DB` (`sqlite`, `pgsql`, `mysql`) and `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.

@@ -7,7 +7,9 @@ Benchmarks of PHP ORMs against hand-written PDO. [README.md](README.md) explains
 Every number is a ratio to the PDO baseline, so a change is only valid when the work stays identical:
 
 - `php bin/verify` is the gate: every contender loads and writes exactly the rows PDO does. Run it after touching a contender, `src/Pdo/` or `OrmBench`.
-- A scenario lives in four places that change together: the subject in `src/OrmBench.php`, the PDO baseline in `src/Pdo/`, every `contenders/*/bench/*Bench.php`, and the Scenarios table in the README.
+- A scenario lives in six places that change together: the subject in `src/OrmBench.php`, the PDO baseline in `src/Pdo/`, every `contenders/*/bench/*Bench.php`, the metronome in `src/Metronome/`, its forwarding method in `tally/ScenarioBench.php`, and the Scenarios table in the README.
+- `src/Metronome/` is frozen: the Testo site scores every published run against its times, so any change to it, even a refactoring, changes the scores and needs every published release rerun. Change it only together with a new scenario.
+- `bin/count` counts the scenarios with Tally. The counts depend on the Tally version, the PHP patch release and the runner image, so Tally is pinned exactly in `vendor-bin/tally/composer.json`; bumping it changes every count.
 - Each ORM runs its idiomatic, production-like path, and PDO runs at its best. Tuning one contender is a change to the comparison: say so in the PR.
 
 ## Contenders

@@ -1,0 +1,54 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Counts the CPU instructions and cycles of every scenario with Tally, under CodSpeed's CPU simulation: once for
+ * the PDO baseline, then once per contender, all on SQLite in memory. Unlike the times of `bin/run`, the counts do
+ * not depend on the machine, only on the PHP build and the system libraries. Results go to `results/tally/<name>/`,
+ * one JSON file per scenario.
+ *
+ * Linux only; install Tally first with `composer bin tally install`.
+ *
+ *     php bin/count [contender...]
+ */
+
+use DbInterop\Benchmarks\Contenders;
+use DbInterop\Benchmarks\Database;
+
+require \dirname(__DIR__) . '/vendor/autoload.php';
+
+$names = \array_slice($argv, 1) ?: \array_keys(Contenders::ALL);
+$root = Contenders::root();
+$dir = "{$root}/results/tally";
+\is_dir($dir) or \mkdir($dir, 0o777, true);
+
+\putenv('DB');
+$environment = Database::environment();
+unset($environment['server']);
+\file_put_contents("{$dir}/env.json", \json_encode(
+    ['php' => \PHP_VERSION, ...$environment],
+    \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR,
+));
+
+$count = static function (string $name) use ($root, $dir): void {
+    echo "\n### {$name}\n";
+    \passthru(\implode(' ', [
+        \escapeshellarg(\PHP_BINARY),
+        \escapeshellarg("{$root}/vendor/bin/tally"),
+        'run',
+        '--config=' . \escapeshellarg("{$root}/tally.php"),
+        '--output=' . \escapeshellarg("{$dir}/{$name}"),
+    ]), $code);
+    $code === 0 or exit($code);
+};
+
+\putenv('CONTENDER');
+$count('pdo');
+foreach ($names as $name) {
+    isset(Contenders::ALL[$name]) or throw new \InvalidArgumentException("Unknown contender `{$name}`.");
+    \putenv("CONTENDER={$name}");
+    $count($name);
+    \file_put_contents("{$dir}/{$name}.version", Contenders::version($name));
+}

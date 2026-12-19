@@ -35,6 +35,7 @@
     },
     "scripts": {
         "bench": "@php bin/run",
+        "count": "@php bin/count",
         "cs:diff": "php-cs-fixer fix --dry-run -v --diff --config=vendor-bin/code-style/.php-cs-fixer.dist.php",
         "cs:fix": "php-cs-fixer fix -v --config=vendor-bin/code-style/.php-cs-fixer.dist.php",
         "report": "@php bin/report"

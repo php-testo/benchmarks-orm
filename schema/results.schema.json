@@ -66,18 +66,7 @@
                     "label": {"$ref": "#/$defs/label"},
                     "server": {"$ref": "#/$defs/label"},
                     "date": {"type": "string", "format": "date-time"},
-                    "machine": {
-                        "type": "object",
-                        "required": ["cpu", "cores", "os", "runner", "php"],
-                        "additionalProperties": false,
-                        "properties": {
-                            "cpu": {"$ref": "#/$defs/label"},
-                            "cores": {"type": "integer", "minimum": 0},
-                            "os": {"$ref": "#/$defs/label"},
-                            "runner": {"type": ["string", "null"]},
-                            "php": {"$ref": "#/$defs/version"}
-                        }
-                    },
+                    "machine": {"$ref": "#/$defs/machine"},
                     "baseline": {
                         "description": "PDO, keyed by scenario id: the median of its runs next to every contender.",
                         "type": "object",
@@ -96,6 +85,21 @@
                     },
                     "reference": {
                         "description": "PDO on SQLite in memory, keyed by scenario id, measured on the runner of this database: what the queries cost in PHP without a database server, on the same machine as the contenders. On SQLite, the baseline itself. Absent from runs published before it was measured.",
+                        "type": "object",
+                        "minProperties": 1,
+                        "propertyNames": {"$ref": "#/$defs/id"},
+                        "additionalProperties": {
+                            "type": "object",
+                            "required": ["time", "runs"],
+                            "additionalProperties": false,
+                            "properties": {
+                                "time": {"$ref": "#/$defs/time"},
+                                "runs": {"type": "integer", "minimum": 1}
+                            }
+                        }
+                    },
+                    "metronome": {
+                        "description": "The metronome, keyed by scenario id, measured on the runner of this database: the same scenarios on ORM-like PHP code without a database, frozen, so its time shows how fast the runner executes PHP. Absent from runs published before it was measured.",
                         "type": "object",
                         "minProperties": 1,
                         "propertyNames": {"$ref": "#/$defs/id"},
@@ -137,9 +141,71 @@
                     }
                 }
             }
+        },
+        "tally": {
+            "description": "CPU work counted by Tally under CodSpeed's CPU simulation: one call of each scenario on SQLite in memory, on one runner. The counts depend on the PHP build and the system libraries, not on the machine. Absent from runs published before it was counted.",
+            "type": "object",
+            "required": ["version", "machine", "baseline", "results"],
+            "additionalProperties": false,
+            "properties": {
+                "version": {"$ref": "#/$defs/version"},
+                "machine": {"$ref": "#/$defs/machine"},
+                "baseline": {
+                    "description": "PDO, keyed by scenario id.",
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": {"$ref": "#/$defs/id"},
+                    "additionalProperties": {"$ref": "#/$defs/counts", "unevaluatedProperties": false}
+                },
+                "results": {
+                    "description": "Keyed by contender id, then by scenario id.",
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": {"$ref": "#/$defs/id"},
+                    "additionalProperties": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "propertyNames": {"$ref": "#/$defs/id"},
+                        "additionalProperties": {
+                            "allOf": [{"$ref": "#/$defs/counts"}],
+                            "required": ["ratio"],
+                            "properties": {
+                                "ratio": {
+                                    "description": "The cycles divided by those of the PDO baseline of the scenario.",
+                                    "type": "number",
+                                    "exclusiveMinimum": 0
+                                }
+                            },
+                            "unevaluatedProperties": false
+                        }
+                    }
+                }
+            }
         }
     },
     "$defs": {
+        "machine": {
+            "type": "object",
+            "required": ["cpu", "cores", "os", "runner", "php"],
+            "additionalProperties": false,
+            "properties": {
+                "cpu": {"$ref": "#/$defs/label"},
+                "cores": {"type": "integer", "minimum": 0},
+                "os": {"$ref": "#/$defs/label"},
+                "runner": {"type": ["string", "null"]},
+                "php": {"$ref": "#/$defs/version"}
+            }
+        },
+        "counts": {
+            "description": "Instructions, and cycles: the instructions plus the estimated cost of the simulated cache misses. Memory is the peak above the start of the call, in bytes.",
+            "type": "object",
+            "required": ["instructions", "cycles", "memory"],
+            "properties": {
+                "instructions": {"type": "integer", "minimum": 1},
+                "cycles": {"type": "integer", "minimum": 1},
+                "memory": {"type": "integer", "minimum": 0}
+            }
+        },
         "id": {"type": "string", "pattern": "^[a-z][a-zA-Z0-9-]*$"},
         "label": {"type": "string", "minLength": 1, "maxLength": 200},
         "semver": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"},
