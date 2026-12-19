@@ -65,6 +65,10 @@ if (!$result->isValid()) {
             or $errors[] = "{$at}/baseline: scenarios " . \implode(', ', \array_keys($baseline)) . ', expected ' . \implode(', ', $scenarios);
         \array_keys($results) === $contenders
             or $errors[] = "{$at}/results: contenders " . \implode(', ', \array_keys($results)) . ', expected ' . \implode(', ', $contenders);
+        foreach (['reference', 'metronome'] as $field) {
+            !isset($db->{$field}) || \array_keys((array) $db->{$field}) === $scenarios
+                or $errors[] = "{$at}/{$field}: scenarios " . \implode(', ', \array_keys((array) $db->{$field})) . ', expected ' . \implode(', ', $scenarios);
+        }
         foreach ($results as $contender => $measured) {
             \array_keys((array) $measured) === $scenarios
                 or $errors[] = "{$at}/results/{$contender}: scenarios " . \implode(', ', \array_keys((array) $measured)) . ', expected ' . \implode(', ', $scenarios);

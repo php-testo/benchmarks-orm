@@ -12,22 +12,24 @@ declare(strict_types=1);
  */
 
 use DbInterop\Benchmarks\Contenders;
+use DbInterop\Benchmarks\Metronome\MetronomeBench;
 
 require \dirname(__DIR__) . '/vendor/autoload.php';
 
 // Child: print the facts of one benchmark class as JSON.
 if (($argv[1] ?? null) === '--facts') {
-    \putenv('CONTENDER=' . ($argv[2] === 'pdo' ? '' : $argv[2]));
+    $own = ['pdo' => Contenders::BASELINE, 'metronome' => MetronomeBench::class];
+    \putenv('CONTENDER=' . (isset($own[$argv[2]]) ? '' : $argv[2]));
     require \dirname(__DIR__) . '/bootstrap.php';
-    $class = $argv[2] === 'pdo' ? Contenders::BASELINE : Contenders::ALL[$argv[2]]['class'];
-    $argv[2] === 'pdo' or require Contenders::benchFile($argv[2]);
+    $class = $own[$argv[2]] ?? Contenders::ALL[$argv[2]]['class'];
+    isset($own[$argv[2]]) or require Contenders::benchFile($argv[2]);
     echo \json_encode((new $class())->verify(), \JSON_THROW_ON_ERROR);
     exit(0);
 }
 
 $names = \array_slice($argv, 1) ?: \array_keys(Contenders::ALL);
 $facts = [];
-foreach (['pdo', ...$names] as $name) {
+foreach (['pdo', 'metronome', ...$names] as $name) {
     $output = [];
     \exec(\escapeshellarg(\PHP_BINARY) . ' -d xdebug.mode=off ' . \escapeshellarg(__FILE__) . ' --facts ' . \escapeshellarg($name) . ' 2>&1', $output, $code);
     $json = \json_decode((string) \end($output), true);
