@@ -83,9 +83,44 @@ jobs:
           name: results-${{ matrix.db }}
           path: results/${{ matrix.db }}
 
+  tally:
+    name: CPU work
+    # The counts depend on the OS image and the PHP patch release, not on the CPU of the runner.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo, pdo_sqlite, posix, opcache
+          coverage: none
+
+      - name: Install the pinned versions
+        run: |
+          composer update --no-interaction --no-progress
+          composer bin tally update --no-interaction --no-progress
+          for contender in contenders/*/; do
+            composer update --working-dir="$contender" --no-interaction --no-progress
+          done
+
+      - name: Count
+        run: php bin/count
+
+      - name: Upload the results
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-tally
+          path: results/tally
+
   report:
     name: Report
-    needs: bench
+    needs: [bench, tally]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

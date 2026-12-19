@@ -117,6 +117,12 @@ final class Results
             ];
         }
 
+        $tally = self::tally("{$dir}/tally");
+        foreach (\array_keys($tally['results'] ?? []) as $name) {
+            $version = \trim((string) @\file_get_contents("{$dir}/tally/{$name}.version")) ?: Contenders::version($name);
+            $versions[$name][$version] = true;
+        }
+
         $contenders = [];
         foreach (Contenders::ALL as $name => $contender) {
             if (!isset($versions[$name])) {
@@ -159,6 +165,7 @@ final class Results
             )),
             'contenders' => $contenders,
             'databases' => $databases,
+            ...($tally === null ? [] : ['tally' => $tally]),
         ];
     }
 
@@ -208,6 +215,63 @@ final class Results
         }
 
         return $reference;
+    }
+
+    /**
+     * The counts of `bin/count`: one call of each scenario on SQLite in memory under CodSpeed's CPU simulation.
+     * The ratio is of the cycles, which add the simulated cache misses to the instructions.
+     *
+     * @return array<string, mixed>|null Null when nothing was counted.
+     */
+    private static function tally(string $dir): ?array
+    {
+        $counts = [];
+        foreach (\glob("{$dir}/*/*.json") ?: [] as $file) {
+            $result = \json_decode((string) \file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
+            $subject = \substr(\strrchr($result['id'], ':'), 1);
+            $id = self::SCENARIOS[$subject][0] ?? throw new \RuntimeException("{$file}: unknown scenario `{$subject}`.");
+            $metrics = $result['metrics'] ?? throw new \RuntimeException("{$file}: not counted: {$result['failure']}");
+            $counts[\basename(\dirname($file))][$id] = [
+                'instructions' => (int) $metrics['instructions'],
+                'cycles' => (int) $metrics['cycles'],
+                'memory' => (int) $metrics['memory'],
+            ];
+        }
+        if ($counts === []) {
+            return null;
+        }
+
+        $order = \array_column(self::SCENARIOS, 0);
+        $sort = static fn(array $byScenario): array => \array_replace(
+            \array_intersect_key(\array_fill_keys($order, null), $byScenario),
+            $byScenario,
+        );
+        $baseline = $sort($counts['pdo'] ?? throw new \RuntimeException("{$dir}/pdo: the PDO baseline was not counted."));
+        $results = [];
+        foreach (\array_keys(Contenders::ALL) as $name) {
+            foreach ($sort($counts[$name] ?? []) as $id => $metrics) {
+                $results[$name][$id] = [
+                    ...$metrics,
+                    'ratio' => \round($metrics['cycles'] / $baseline[$id]['cycles'], 4),
+                ];
+            }
+        }
+
+        $env = \json_decode((string) @\file_get_contents("{$dir}/env.json"), true) ?: [];
+        $composer = \json_decode((string) \file_get_contents(Contenders::root() . '/vendor-bin/tally/composer.json'), true);
+
+        return [
+            'version' => $composer['require']['phpstan/tally'],
+            'machine' => [
+                'cpu' => $env['cpu'] ?? '?',
+                'cores' => $env['cores'] ?? 0,
+                'os' => $env['os'] ?? '?',
+                'runner' => $env['runner'] ?? null,
+                'php' => $env['php'] ?? '?',
+            ],
+            'baseline' => $baseline,
+            'results' => $results,
+        ];
     }
 
     /**

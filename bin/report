@@ -25,6 +25,15 @@ function time_(float $us): string
     };
 }
 
+function count_(int $n): string
+{
+    return match (true) {
+        $n >= 1_000_000_000 => \sprintf('%.2fG', $n / 1e9),
+        $n >= 1_000_000 => \sprintf('%.2fM', $n / 1e6),
+        default => \sprintf('%.0fK', $n / 1e3),
+    };
+}
+
 function mib(int $bytes): string
 {
     return \sprintf('%.1f MiB', $bytes / 1048576);
@@ -81,6 +90,34 @@ foreach ($results['databases'] as $db) {
     $out[] = '|' . \str_repeat('---|', \count($contenders) + 1);
     $cells = \array_map(static fn($c) => mib($db['results'][$c['id']]['allPosts']['memory'] ?? 0), $contenders);
     $out[] = '| ' . mib($db['baseline']['allPosts']['memory'] ?? 0) . ' | ' . \implode(' | ', $cells) . ' |';
+    $out[] = '';
+}
+
+if (isset($results['tally'])) {
+    $tally = $results['tally'];
+    $out[] = '### CPU work';
+    $out[] = '';
+    $out[] = \sprintf(
+        'Tally %s, PHP %s, SQLite in memory, one call of each scenario under CodSpeed\'s CPU simulation. Each cell: '
+        . 'cycles relative to hand-written PDO (lower is better), then the cycles. Unlike the times, the counts do '
+        . 'not depend on the machine.',
+        $tally['version'],
+        $tally['machine']['php'],
+    );
+    $out[] = '';
+    $contenders = \array_values(\array_filter($results['contenders'], static fn($c) => isset($tally['results'][$c['id']])));
+    $header = ['Scenario', 'PDO', ...\array_map(static fn($c) => "{$c['short']} {$c['version']}", $contenders)];
+    $out[] = '| ' . \implode(' | ', $header) . ' |';
+    $out[] = '|' . \str_repeat('---|', \count($header));
+    foreach ($results['scenarios'] as $scenario) {
+        $pdo = $tally['baseline'][$scenario['id']] ?? null;
+        $cells = [];
+        foreach ($contenders as $contender) {
+            $orm = $tally['results'][$contender['id']][$scenario['id']] ?? null;
+            $cells[] = $orm === null ? '—' : \sprintf('**%.1f×** · %s', $orm['ratio'], count_($orm['cycles']));
+        }
+        $out[] = \sprintf('| %s | %s | %s |', $scenario['label'], $pdo === null ? '—' : count_($pdo['cycles']), \implode(' | ', $cells));
+    }
     $out[] = '';
 }
 
