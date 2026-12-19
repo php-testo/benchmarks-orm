@@ -5,8 +5,8 @@
     "require": {
         "php": ">=8.5",
         "cycle/database": "2.24.0",
-        "cycle/orm": "2.19.1",
-        "cycle/orm-promise-mapper": "2.0.0"
+        "cycle/orm": "2.20.0",
+        "cycle/orm-promise-mapper": "2.1.0"
     },
     "autoload": {
         "psr-4": {

@@ -11,6 +11,7 @@ use Cycle\Database\DatabaseManager;
 use Cycle\Database\DatabaseProviderInterface;
 use Cycle\ORM\Factory;
 use Cycle\ORM\Mapper\Mapper;
+use Cycle\ORM\Options;
 use Cycle\ORM\ORM;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Relation;
@@ -135,7 +136,10 @@ final class CycleArBench extends OrmBench
                 Schema::SCHEMA => [],
                 Schema::RELATIONS => [],
             ],
-        ]));
+        ]), options: (new Options())
+            ->withIgnoreUninitializedRelations(true)
+            ->withResolveRelationsFromHeap(true)
+            ->withDisposeOnHeapClean(true));
         $this->orm->prepareServices();
 
         $container = new Container();
