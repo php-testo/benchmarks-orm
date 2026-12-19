@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/php-testo/benchmarks-orm/compare/1.2.1...1.3.0) (2026-12-19)
+
+
+### Features
+
+* run Cycle with relations resolved from the heap and disposal on heap clean ([1ef3761](https://github.com/php-testo/benchmarks-orm/commit/1ef3761ffa2b918ceb1f446c1ba5c532f1869d01))
+
+
+### Dependencies
+
+* pin the DBAL of every contender ([d682285](https://github.com/php-testo/benchmarks-orm/commit/d682285a1d2801603a2a5ccb4ccc9d0d277ebe17))
+* update the ORMs to their latest releases ([#25](https://github.com/php-testo/benchmarks-orm/issues/25)) ([1ef3761](https://github.com/php-testo/benchmarks-orm/commit/1ef3761ffa2b918ceb1f446c1ba5c532f1869d01))
+
 ## [1.2.1](https://github.com/php-testo/benchmarks-orm/compare/1.2.0...1.2.1) (2026-12-09)
 
 
