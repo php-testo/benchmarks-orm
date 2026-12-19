@@ -173,6 +173,17 @@ final class Results
     }
 
     /**
+     * @param list<float> $values
+     */
+    public static function median(array $values): float
+    {
+        \sort($values);
+        $n = \count($values);
+
+        return $n === 0 ? \NAN : ($n % 2 ? $values[\intdiv($n, 2)] : ($values[$n / 2 - 1] + $values[$n / 2]) / 2);
+    }
+
+    /**
      * PDO on SQLite in memory, measured on the runner of `$db`: what the queries cost in PHP without a database
      * server, on the same machine as the contenders. On SQLite that is the baseline itself.
      *
@@ -197,17 +208,6 @@ final class Results
         }
 
         return $reference;
-    }
-
-    /**
-     * @param list<float> $values
-     */
-    public static function median(array $values): float
-    {
-        \sort($values);
-        $n = \count($values);
-
-        return $n === 0 ? \NAN : ($n % 2 ? $values[\intdiv($n, 2)] : ($values[$n / 2 - 1] + $values[$n / 2]) / 2);
     }
 
     /**
