@@ -9,6 +9,7 @@ use Cycle\Database\DatabaseInterface;
 use Cycle\Database\DatabaseManager;
 use Cycle\ORM\EntityManager;
 use Cycle\ORM\Factory;
+use Cycle\ORM\Options;
 use Cycle\ORM\ORM;
 use Cycle\ORM\PromiseMapper\PromiseMapper;
 use Cycle\ORM\Reference\Promise;
@@ -127,7 +128,10 @@ final class CycleMapperBench extends OrmBench
                 Schema::SCHEMA => [],
                 Schema::RELATIONS => [],
             ],
-        ]));
+        ]), options: (new Options())
+            ->withIgnoreUninitializedRelations(true)
+            ->withResolveRelationsFromHeap(true)
+            ->withDisposeOnHeapClean(true));
         $this->orm->prepareServices();
     }
 
